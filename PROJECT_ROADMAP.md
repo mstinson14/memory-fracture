@@ -8,6 +8,7 @@ When we are ready to work, we will pick an item from this roadmap, break it down
 - [x] **Tech Stack Selection:** Decide on the game engine (e.g., Godot, Phaser, Unity) and language.
 - [x] **Greybox Movement:** Implement basic player movement (run, jump with gravity).
 - [x] **Advanced Movement:** Implement unlockable mechanics (double jump, dash, wall climb).
+- [x] **Art Pipeline & Animation:** Establish an automated pipeline to ingest AI-generated sprite sheets, perfectly extract and repack frames, and map them to physics states.
 
 ## Phase 2: Environment & Physics Systems
 - [ ] **Level Architecture:** Setup tilemaps and basic level loading.
