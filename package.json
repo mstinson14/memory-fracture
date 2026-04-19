@@ -1,0 +1,23 @@
+{
+  "name": "memory-lane",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "jimp": "^1.6.1",
+    "phaser": "^4.0.0"
+  },
+  "devDependencies": {
+    "jsdom": "^29.0.2",
+    "typescript": "^6.0.3",
+    "vite": "^5.4.21",
+    "vitest": "^1.6.0"
+  }
+}
