@@ -11,7 +11,8 @@ When we are ready to work, we will pick an item from this roadmap, break it down
 - [x] **Art Pipeline & Animation:** Establish an automated pipeline to ingest AI-generated sprite sheets, perfectly extract and repack frames, and map them to physics states.
 
 ## Phase 2: Environment & Physics Systems
-- [ ] **Level Architecture:** Setup tilemaps and basic level loading.
+- [x] **Level Architecture:** Setup tilemaps and basic level loading (Implemented robust Tiled JSON parser, automated background layers, dynamic map scaling, and automatic solid body generation from 'Items' layer).
+- [x] **Physics Tuning:** Overhauled gravity (1200) and jump velocities (-600) to create tight, responsive, non-floaty movement.
 - [ ] **Memory Modifiers:** Implement physics zones (e.g., heavy gravity for sad memories, floaty for childhood).
 - [ ] **Glitch Platforms:** Build platforms that flicker, disappear, or collapse.
 

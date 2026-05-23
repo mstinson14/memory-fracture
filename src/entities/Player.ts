@@ -10,8 +10,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     private inputManager: InputManager;
     private abilities: PlayerAbilities;
     
-    private speed: number = 200;
-    private jumpVelocity: number = -350;
+    private speed: number = 250;
+    private jumpVelocity: number = -600;
 
     constructor(scene: Phaser.Scene, x: number, y: number) {
         super(scene, x, y, 'player_sprite');

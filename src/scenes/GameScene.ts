@@ -1,9 +1,11 @@
 import * as Phaser from 'phaser';
 import Player from '../entities/Player';
+import LevelLoader from '../level/LevelLoader';
 
 export default class GameScene extends Phaser.Scene {
     private player!: Player;
-    private platforms!: Phaser.Physics.Arcade.StaticGroup;
+    private collisionLayer!: Phaser.Tilemaps.TilemapLayer;
+    private levelLoader!: LevelLoader;
 
     constructor() {
         super('GameScene');
@@ -14,61 +16,50 @@ export default class GameScene extends Phaser.Scene {
             frameWidth: 413,
             frameHeight: 535
         });
+        
+        // Load Tiled map data
+        this.load.tilemapTiledJSON('memory-fracture', '/assets/memory-fracture.json');
+        
+        // Load tileset images
+        this.load.image('tileset_bg', '/assets/BG_1.png');
+        this.load.image('tileset_bg2', '/assets/BG_2.png');
+        this.load.image('tileset_bg3', '/assets/BG_3.png');
+        this.load.image('tileset_terrain', '/assets/Terrain_and_Props.png');
+        
+        // Load audio
+        this.load.audio('bgm', '/assets/Beneath_the_Stone_Pillars.mp3');
     }
 
     create() {
         const { width, height } = this.scale;
 
-        // 1. Create Platforms (Static Physics Group)
-        this.platforms = this.physics.add.staticGroup();
+        // 1. Load the level
+        this.levelLoader = new LevelLoader(this);
+        const { tileLayer, collisionGroup } = this.levelLoader.loadMap('memory-fracture');
+        this.collisionLayer = tileLayer;
 
-        // Create a floor texture
-        const floorKey = 'floor_rect';
-        if (!this.textures.exists(floorKey)) {
-            const graphics = this.add.graphics();
-            graphics.fillStyle(0x666666, 1);
-            graphics.fillRect(0, 0, width, 32);
-            graphics.generateTexture(floorKey, width, 32);
-            graphics.destroy();
-        }
-
-        // Add the floor platform
-        const floor = this.platforms.create(width / 2, height - 16, floorKey);
-        
-        // Add some random floating platforms to jump on
-        if (!this.textures.exists('plat_rect')) {
-            const graphics = this.add.graphics();
-            graphics.fillStyle(0x888888, 1);
-            graphics.fillRect(0, 0, 150, 20);
-            graphics.generateTexture('plat_rect', 150, 20);
-            graphics.destroy();
-        }
-        
-        this.platforms.create(400, 400, 'plat_rect');
-        this.platforms.create(200, 300, 'plat_rect');
-        this.platforms.create(500, 200, 'plat_rect');
-
-        // Add a tall wall to test wall sliding
-        if (!this.textures.exists('wall_rect')) {
-            const graphics = this.add.graphics();
-            graphics.fillStyle(0x777777, 1);
-            graphics.fillRect(0, 0, 40, 300);
-            graphics.generateTexture('wall_rect', 40, 300);
-            graphics.destroy();
-        }
-        
-        this.platforms.create(750, 300, 'wall_rect'); // Right wall
-        this.platforms.create(50, 300, 'wall_rect');  // Left wall
+        // Play background music
+        const music = this.sound.add('bgm');
+        music.play({ loop: true, volume: 0.5 });
 
         // 2. Instantiate the Player
-        this.player = new Player(this, 100, 400);
+        this.player = new Player(this, 100, 100);
+
+        // Listen for player death event
+        this.events.on('player_died', () => {
+            this.resetPlayer();
+        });
 
         // 3. Set up Collisions
-        this.physics.add.collider(this.player, this.platforms);
+        // Solid collision with the invisible object layer boxes
+        this.physics.add.collider(this.player, collisionGroup);
+        // Overlap with the items layer to trigger water death
+        this.physics.add.overlap(this.player, this.collisionLayer);
 
         // 4. Setup Camera
         this.cameras.main.startFollow(this.player, true, 0.05, 0.05);
-        this.cameras.main.setZoom(1.2);
+        // We lock the camera's bounds so it can only scroll horizontally.
+        this.cameras.main.setBounds(0, 0, this.levelLoader.getMapWidth(), this.levelLoader.getMapHeight());
 
         // 5. Mockup UI (Top Right Corner)
         // We put this in a container and setScrollFactor(0) so it ignores the camera moving
@@ -108,6 +99,17 @@ export default class GameScene extends Phaser.Scene {
         // Call the player's update loop every frame
         if (this.player) {
             this.player.update(time, delta);
+
+            // Check if player fell off the bottom of the map
+            if (this.player.y > this.levelLoader.getMapHeight() + 100) {
+                this.resetPlayer();
+            }
         }
+    }
+
+    private resetPlayer() {
+        // Reset player position and velocity
+        this.player.setPosition(100, 100);
+        this.player.setVelocity(0, 0);
     }
 }
